@@ -68,12 +68,12 @@ service cloud.firestore {
     match /siteSettings/{docId} { allow read: if true; allow write: if isAdmin(); }
     match /users/{uid} {
       allow read: if isOwner(uid) || isAdmin();
-      allow create: if isOwner(uid) && request.resource.data.role == 'user';
+      allow create: if (isOwner(uid) && request.resource.data.role == 'user') || isAdmin();
       allow update: if isAdmin() || (isOwner(uid) && request.resource.data.role == resource.data.role && request.resource.data.subscriptionStatus == resource.data.subscriptionStatus);
       allow delete: if isAdmin();
     }
     match /portfolios/{portfolioId} {
-      allow read: if resource.data.isPublished == true || isOwner(resource.data.ownerUid) || isAdmin();
+      allow read: if resource == null || resource.data.isPublished == true || isOwner(resource.data.ownerUid) || isAdmin();
       allow create: if isAdmin() || (isSignedIn() && request.resource.data.ownerUid == request.auth.uid);
       allow update: if isAdmin() || (isOwner(resource.data.ownerUid) && request.resource.data.ownerUid == resource.data.ownerUid);
       allow delete: if isAdmin() || isOwner(resource.data.ownerUid);

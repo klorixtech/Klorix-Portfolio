@@ -45,7 +45,7 @@
       (function () {
         var loaded = false;
         window.__loadStaticFallback = function () {
-          if (loaded || window.__PORTFOLIO_APP_BOOTED__) return;
+          if (loaded || window.__PORTFOLIO_APP_BOOTED__ || window.__PORTFOLIO_ROOT_MOUNTED__) return;
           loaded = true;
           var host = window.location.hostname;
           var path = window.location.pathname;
@@ -73,11 +73,15 @@
           },
           true
         );
-        setTimeout(function () {
-          if (!window.__PORTFOLIO_APP_BOOTED__) {
-            window.__loadStaticFallback();
-          }
-        }, 900);
+        var h = window.location.hostname;
+        var isDevHost = h === 'localhost' || h === '127.0.0.1' || h.endsWith('.run.app');
+        if (!isDevHost) {
+          setTimeout(function () {
+            if (!window.__PORTFOLIO_APP_BOOTED__ && !window.__PORTFOLIO_ROOT_MOUNTED__) {
+              window.__loadStaticFallback();
+            }
+          }, 1800);
+        }
       })();
     </script>
     <!--RAW_GITHUB_FALLBACK_END-->

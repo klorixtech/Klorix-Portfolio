@@ -15,6 +15,8 @@ import {
   checkUsernameAvailable,
   ensureUserProfile,
   getPortfolioByUid,
+  isAdminEmail,
+  isPermissionError,
   savePortfolio,
 } from '../lib/firestoreService';
 import { AppRoute } from '../lib/router';
@@ -27,6 +29,14 @@ interface AuthViewProps {
   siteSettings: SiteSettings;
   onNavigate: (route: AppRoute) => void;
   onAuthComplete: () => Promise<void>;
+}
+
+function formatAuthError(err: unknown): string {
+  const raw = err instanceof Error ? err.message : 'Authentication failed.';
+  if (isPermissionError(err) || raw.includes('Missing or insufficient permissions')) {
+    return 'Firestore permission denied. Please update Firestore Database → Rules in Firebase Console (portfolio-597ea) using the rules from Admin Panel → Firebase & Deploy.';
+  }
+  return raw.replace('Firebase: ', '');
 }
 
 export const AuthView: React.FC<AuthViewProps> = ({
@@ -93,16 +103,28 @@ export const AuthView: React.FC<AuthViewProps> = ({
         if (fullName.trim()) {
           await updateProfile(cred.user, { displayName: fullName.trim() });
         }
-        await ensureUserProfile(cred.user, cleanUser);
-        await setupNewAccountPortfolio(
-          cred.user.uid,
-          cred.user.email || email.trim(),
-          fullName.trim() || cleanUser,
-          cleanUser
-        );
+        try {
+          await ensureUserProfile(cred.user, cleanUser);
+          await setupNewAccountPortfolio(
+            cred.user.uid,
+            cred.user.email || email.trim(),
+            fullName.trim() || cleanUser,
+            cleanUser
+          );
+        } catch (fsErr) {
+          if (!isAdminEmail(cred.user.email)) {
+            throw fsErr;
+          }
+        }
       } else {
         const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
-        await ensureUserProfile(cred.user);
+        try {
+          await ensureUserProfile(cred.user);
+        } catch (fsErr) {
+          if (!isAdminEmail(cred.user.email)) {
+            throw fsErr;
+          }
+        }
       }
 
       await onAuthComplete();
@@ -111,8 +133,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
         tab: prefillPlanId ? 'subscription' : 'editor',
       });
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Authentication failed.';
-      setErrorMsg(msg.replace('Firebase: ', ''));
+      setErrorMsg(formatAuthError(err));
     } finally {
       setLoading(false);
     }
@@ -124,21 +145,33 @@ export const AuthView: React.FC<AuthViewProps> = ({
     try {
       const cred = await signInWithPopup(auth, googleProvider);
       const cleanPref = sanitizeUsername(username);
-      await ensureUserProfile(cred.user, cleanPref || undefined);
-      await setupNewAccountPortfolio(
-        cred.user.uid,
-        cred.user.email || '',
-        cred.user.displayName || 'Creator',
-        cleanPref || undefined
-      );
+      let rulesBlocked = false;
+      try {
+        await ensureUserProfile(cred.user, cleanPref || undefined);
+        await setupNewAccountPortfolio(
+          cred.user.uid,
+          cred.user.email || '',
+          cred.user.displayName || 'Creator',
+          cleanPref || undefined
+        );
+      } catch (fsErr) {
+        if (isAdminEmail(cred.user.email) && isPermissionError(fsErr)) {
+          rulesBlocked = true;
+        } else {
+          throw fsErr;
+        }
+      }
       await onAuthComplete();
-      onNavigate({
-        view: 'dashboard',
-        tab: prefillPlanId ? 'subscription' : 'editor',
-      });
+      if (rulesBlocked) {
+        onNavigate({ view: 'admin', tab: 'deploy' });
+      } else {
+        onNavigate({
+          view: 'dashboard',
+          tab: prefillPlanId ? 'subscription' : 'editor',
+        });
+      }
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Google Sign-In failed.';
-      setErrorMsg(msg.replace('Firebase: ', ''));
+      setErrorMsg(formatAuthError(err));
     } finally {
       setLoading(false);
     }
@@ -196,7 +229,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
           </div>
 
           {errorMsg && (
-            <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
+            <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 break-words leading-relaxed">
               {errorMsg}
             </div>
           )}
