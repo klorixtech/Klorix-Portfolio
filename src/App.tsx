@@ -14,6 +14,7 @@ import {
 import { auth, initAnalytics, testConnection } from './lib/firebase';
 import {
   ensureUserProfile,
+  getPortfolioByCustomDomain,
   getPortfolioByUsername,
   getSiteSettings,
   incrementPortfolioViews,
@@ -45,7 +46,7 @@ class AppErrorBoundary extends Component<
             <p className="text-xs text-neutral-600 break-words">{this.state.message}</p>
             <button
               type="button"
-              onClick={() => window.location.assign('/')}
+              onClick={() => window.location.assign(import.meta.env.BASE_URL || '/')}
               className="px-4 py-2 text-xs font-semibold rounded-lg bg-neutral-900 text-white cursor-pointer"
             >
               Return Home
@@ -70,6 +71,8 @@ function AppShell() {
   // Public portfolio view state
   const [viewedPortfolio, setViewedPortfolio] = useState<PortfolioData | null>(null);
   const [viewingLoading, setViewingLoading] = useState(false);
+  const [customDomainPortfolio, setCustomDomainPortfolio] = useState<PortfolioData | null>(null);
+  const [customDomainChecked, setCustomDomainChecked] = useState(false);
 
   const syncUserProfile = useCallback(async (user: User | null) => {
     if (!user) {
@@ -108,6 +111,38 @@ function AppShell() {
       await syncUserProfile(user);
       setAuthReady(true);
     });
+
+    // Check if accessed via a user's custom domain (or ?domain= test param)
+    const params = new URLSearchParams(window.location.search);
+    const domainOverride = params.get('domain');
+    const host = (domainOverride || window.location.hostname).toLowerCase();
+    const isPlatformHost =
+      !domainOverride &&
+      (host === 'localhost' ||
+        host === '127.0.0.1' ||
+        host === 'portfolio.site.bd' ||
+        host === 'www.portfolio.site.bd' ||
+        host === 'portfolio.sites.bd' ||
+        host === 'www.portfolio.sites.bd' ||
+        host.endsWith('.vercel.app') ||
+        host.endsWith('.run.app') ||
+        host.endsWith('.github.io') ||
+        host.endsWith('.web.app') ||
+        host.endsWith('.firebaseapp.com'));
+
+    if (!isPlatformHost && host) {
+      getPortfolioByCustomDomain(host)
+        .then((match) => {
+          if (match) {
+            setCustomDomainPortfolio(match);
+            incrementPortfolioViews(match.username);
+          }
+        })
+        .finally(() => setCustomDomainChecked(true));
+    } else {
+      setCustomDomainChecked(true);
+    }
+
     return unsubscribe;
   }, [syncUserProfile]);
 
@@ -140,12 +175,27 @@ function AppShell() {
     };
   }, [route]);
 
-  if (!authReady) {
+  if (!authReady || !customDomainChecked) {
     return (
       <div className="min-h-screen bg-[#FAF9F7] flex items-center justify-center gap-2 text-sm text-neutral-600">
         <Loader2 className="w-4 h-4 animate-spin" />
         <span>Loading {siteSettings.siteName}...</span>
       </div>
+    );
+  }
+
+  if (route.view === 'landing' && customDomainPortfolio) {
+    return (
+      <PortfolioRenderer
+        portfolio={customDomainPortfolio}
+        siteSettings={siteSettings}
+        isOwnerOrAdmin={
+          isAdmin ||
+          (Boolean(firebaseUser?.uid) &&
+            customDomainPortfolio.ownerUid === firebaseUser?.uid)
+        }
+        onNavigate={navigate}
+      />
     );
   }
 

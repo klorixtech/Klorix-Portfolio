@@ -132,7 +132,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   const [savingSettings, setSavingSettings] = useState(false);
   const [seeding, setSeeding] = useState(false);
 
-  const domain = settingsDraft.domain || 'portfolio.site.bd';
+  const domain = settingsDraft.domain || 'portfolio.sites.bd';
 
   const loadAdminData = useCallback(async () => {
     setLoading(true);
@@ -618,6 +618,44 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                   <span className="block text-[11px] text-neutral-400">
                                     {port.isPublished ? 'Published' : 'Draft'}
                                   </span>
+                                  {port.customDomain && (
+                                    <div className="mt-1 flex items-center gap-1.5 text-[11px]">
+                                      <span className="text-neutral-700 font-medium">
+                                        {port.customDomain}
+                                      </span>
+                                      <span
+                                        className={
+                                          port.customDomainStatus === 'verified'
+                                            ? 'text-emerald-700 font-semibold'
+                                            : 'text-amber-700 font-semibold'
+                                        }
+                                      >
+                                        ({port.customDomainStatus || 'pending'})
+                                      </span>
+                                      {port.customDomainStatus !== 'verified' && (
+                                        <button
+                                          type="button"
+                                          onClick={async () => {
+                                            const updated = await savePortfolio({
+                                              ...port,
+                                              customDomainStatus: 'verified',
+                                            });
+                                            setPortfolios((prev) =>
+                                              prev.map((x) =>
+                                                x.username === updated.username ? updated : x
+                                              )
+                                            );
+                                            setStatusBanner(
+                                              `Verified custom domain ${updated.customDomain}`
+                                            );
+                                          }}
+                                          className="text-[#1E40AF] underline cursor-pointer"
+                                        >
+                                          Verify
+                                        </button>
+                                      )}
+                                    </div>
+                                  )}
                                 </td>
                                 <td className="py-3.5 px-4 capitalize">
                                   {port.templateId} · {port.portfolioType}
@@ -1105,20 +1143,32 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
                 <div className="bg-white border border-neutral-200 rounded-xl p-6 space-y-2 text-xs text-neutral-700 leading-relaxed">
                   <h2 className="font-display text-lg font-bold text-neutral-950">
-                    3. GitHub Pages + Custom Domain (portfolio.site.bd)
+                    3. GitHub Pages + Custom Domain ({domain})
                   </h2>
                   <p>
                     • Push this repository to GitHub (<code>main</code> branch). The included{' '}
-                    <code>.github/workflows/deploy.yml</code> automatically builds static HTML/CSS/JS
-                    into <code>dist/</code> and deploys to GitHub Pages.
+                    <code>.github/workflows/deploy.yml</code> compiles the app into static HTML, CSS,
+                    and JS inside <code>dist/</code> and auto-configures your repository subpath (for
+                    example <code>/Klorix-Portfolio/</code>) or custom domain.
                   </p>
                   <p>
-                    • In your GitHub repo → Settings → Pages, choose <strong>GitHub Actions</strong>{' '}
-                    as source and set Custom Domain to <code>portfolio.site.bd</code>.
+                    • <strong>Important:</strong> In your GitHub repo → Settings → Pages → Build and
+                    deployment → <strong>Source</strong>, select <strong>GitHub Actions</strong>{' '}
+                    (do <strong>not</strong> select &ldquo;Deploy from a branch / root&rdquo;, or
+                    the raw uncompiled page will stay blank).
                   </p>
                   <p>
-                    • In Firebase Console → Authentication → Settings → Authorized Domains, add{' '}
-                    <code>portfolio.site.bd</code> so Google Sign-In works on your live domain.
+                    • In Firebase Console → Authentication → Settings → Authorized Domains, add both{' '}
+                    <code>klorixtech.github.io</code> and your custom domain (<code>{domain}</code>)
+                    so Google Sign-In works everywhere.
+                  </p>
+                  <p>
+                    • <strong>User Custom Domains (SSL):</strong> GitHub Pages issues SSL for 1
+                    domain per repo (<code>portfolio.sites.bd</code>). To allow unlimited clients to
+                    bind their own domains (e.g. <code>www.client.com</code>) with automatic HTTPS,
+                    route traffic through <strong>Cloudflare for SaaS (Custom Hostnames)</strong> or
+                    deploy the built <code>dist/</code> folder to <strong>Firebase Hosting</strong>{' '}
+                    where multiple custom domains are natively supported.
                   </p>
                 </div>
               </div>

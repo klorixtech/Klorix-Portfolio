@@ -67,7 +67,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
   const [submittingPay, setSubmittingPay] = useState(false);
   const [payFeedback, setPayFeedback] = useState('');
 
-  const domain = siteSettings.domain || 'portfolio.site.bd';
+  const domain = siteSettings.domain || 'portfolio.sites.bd';
 
   const loadWorkspace = useCallback(async () => {
     setLoading(true);
@@ -160,7 +160,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
         <div className="space-y-6">
           <div className="flex items-center justify-between gap-2">
             <a
-              href="/"
+              href={import.meta.env.BASE_URL || '/'}
               onClick={(e) => {
                 e.preventDefault();
                 onNavigate({ view: 'landing' });
@@ -259,29 +259,51 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
         <div className="bg-white border border-neutral-200 rounded-xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
             <p className="text-xs text-neutral-500">
-              Your Shareable Portfolio Address · Status:{' '}
+              {canPublish ? 'Your Live Portfolio Address' : 'Draft Workspace'} · Status:{' '}
               <span className="font-semibold text-neutral-900 capitalize">
                 {userProfile.subscriptionStatus === 'active'
                   ? `Active (${userProfile.planName})`
                   : userProfile.subscriptionStatus === 'pending'
                     ? 'Pending Payment Verification'
-                    : 'Draft Mode (Subscription Required to Publish)'}
+                    : 'Subscription Required to Claim & Publish Domain'}
               </span>
             </p>
-            <p className="font-mono-tabular text-sm font-semibold text-[#1E40AF]">
-              {shareUrl}
-            </p>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <p className="font-mono-tabular text-sm font-semibold text-[#1E40AF]">
+                {shareUrl}
+              </p>
+              {portfolio?.customDomain && (
+                <p className="font-mono-tabular text-xs text-neutral-600">
+                  Custom Domain: {portfolio.customDomain} ({portfolio.customDomainStatus || 'pending'})
+                </p>
+              )}
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              onClick={handleCopyUrl}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg border border-neutral-200 bg-white hover:bg-neutral-50 cursor-pointer whitespace-nowrap shrink-0"
-            >
-              {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-              <span>{copied ? 'Copied Link' : 'Copy Link'}</span>
-            </button>
+            {!canPublish ? (
+              <button
+                type="button"
+                onClick={() => setTab('subscription')}
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-[#1E40AF] text-white hover:bg-[#1E3A8A] cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <CreditCard className="w-3.5 h-3.5" />
+                <span>Subscribe to Claim &amp; Publish</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleCopyUrl}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg border border-neutral-200 bg-white hover:bg-neutral-50 cursor-pointer whitespace-nowrap shrink-0"
+              >
+                {copied ? (
+                  <Check className="w-3.5 h-3.5 text-emerald-600" />
+                ) : (
+                  <Copy className="w-3.5 h-3.5" />
+                )}
+                <span>{copied ? 'Copied Link' : 'Copy Link'}</span>
+              </button>
+            )}
             {portfolio && (
               <button
                 type="button"
@@ -290,7 +312,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                 }
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg bg-neutral-900 text-white hover:bg-neutral-800 cursor-pointer whitespace-nowrap shrink-0"
               >
-                <span>Open Live URL</span>
+                <span>{canPublish ? 'Open Live URL' : 'Preview Draft'}</span>
                 <ExternalLink className="w-3.5 h-3.5" />
               </button>
             )}

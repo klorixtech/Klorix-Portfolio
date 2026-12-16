@@ -5,18 +5,42 @@ import path from 'path';
 import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
+  const isGhStatic = process.env.VITE_GH_STATIC === 'true';
+  const base = isGhStatic ? './' : process.env.VITE_BASE_PATH || '/';
   return {
+    base,
+    build: isGhStatic
+      ? {
+          outDir: 'gh-static',
+          emptyOutDir: true,
+          rollupOptions: {
+            output: {
+              entryFileNames: 'app.js',
+              chunkFileNames: 'chunks/[name]-[hash].js',
+              assetFileNames: (assetInfo) =>
+                assetInfo.names?.[0]?.endsWith('.css') ? 'app.css' : 'assets/[name]-[hash][extname]',
+            },
+          },
+        }
+      : undefined,
     plugins: [
       react(),
       tailwindcss(),
-      // Copies src/assets into dist/ so root-relative URLs like
-      // "/src/assets/images/..." (e.g. generate_image output) still resolve
-      // in production builds. Do not remove.
+      {
+        name: 'strip-raw-gh-fallback-on-build',
+        transformIndexHtml(html, ctx) {
+          if (!ctx.bundle) return html;
+          return html
+            .replace(/ onerror="[^"]*"/g, '')
+            .replace(/<!--RAW_GITHUB_FALLBACK_START-->[\s\S]*?<!--RAW_GITHUB_FALLBACK_END-->/g, '');
+        },
+      },
+      // Copies src/assets into dist/ and mirrors index.html to 404.html & CNAME for GitHub Pages SPA routing.
       {
         name: 'copy-unbundled-src-assets',
         apply: 'build',
         closeBundle(error?: Error): void {
-          if (error) {
+          if (error || isGhStatic) {
             return;
           }
           const distDir = path.resolve(__dirname, 'dist');
@@ -24,6 +48,16 @@ export default defineConfig(() => {
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+          }
+          const indexHtml = path.join(distDir, 'index.html');
+          const fallback404 = path.join(distDir, '404.html');
+          if (fs.existsSync(indexHtml)) {
+            fs.copyFileSync(indexHtml, fallback404);
+          }
+          const rootCname = path.resolve(__dirname, 'CNAME');
+          const distCname = path.join(distDir, 'CNAME');
+          if (fs.existsSync(rootCname)) {
+            fs.copyFileSync(rootCname, distCname);
           }
         },
       },

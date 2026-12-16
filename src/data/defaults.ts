@@ -1,3 +1,9 @@
+import avatarFemaleImg from '../assets/images/avatar_business_founder_1797403421626.jpg';
+import avatarMaleImg from '../assets/images/avatar_creative_director_1797403419529.jpg';
+import heroStudioImg from '../assets/images/hero_portfolio_studio_1797403422044.jpg';
+import projectArchImg from '../assets/images/project_architecture_brand_1797403420783.jpg';
+import projectEditorialImg from '../assets/images/project_editorial_campaign_1797403421656.jpg';
+import projectFintechImg from '../assets/images/project_fintech_product_1797403420565.jpg';
 import {
   PortfolioData,
   PortfolioType,
@@ -8,12 +14,12 @@ import {
 export const ADMIN_EMAILS = ['klorixtech@gmail.com'];
 
 export const ASSET_IMAGES = {
-  heroStudio: '/src/assets/images/hero_portfolio_studio_1797403422044.jpg',
-  avatarMale: '/src/assets/images/avatar_creative_director_1797403419529.jpg',
-  avatarFemale: '/src/assets/images/avatar_business_founder_1797403421626.jpg',
-  projectArch: '/src/assets/images/project_architecture_brand_1797403420783.jpg',
-  projectFintech: '/src/assets/images/project_fintech_product_1797403420565.jpg',
-  projectEditorial: '/src/assets/images/project_editorial_campaign_1797403421656.jpg',
+  heroStudio: heroStudioImg,
+  avatarMale: avatarMaleImg,
+  avatarFemale: avatarFemaleImg,
+  projectArch: projectArchImg,
+  projectFintech: projectFintechImg,
+  projectEditorial: projectEditorialImg,
 };
 
 export interface TemplateMeta {
@@ -28,6 +34,28 @@ export interface TemplateMeta {
 }
 
 export const PORTFOLIO_TEMPLATES: TemplateMeta[] = [
+  {
+    id: 'signal',
+    name: 'Signal Full-Screen',
+    type: 'personal',
+    tagline: 'AI Engineers, Developers & Tech Founders',
+    description:
+      'Edge-to-edge full-screen layout with dark/light toggle, animated role cycler, skill progress bars, certifications, and presence grid.',
+    surfaceLabel: 'Full-Width Dark / Light',
+    previewImage: ASSET_IMAGES.projectFintech,
+    demoUsername: 'tahasin',
+  },
+  {
+    id: 'clean-pro',
+    name: 'Studio Light Pro',
+    type: 'personal',
+    tagline: 'Frontend Developers, UI Designers & Freelancers',
+    description:
+      'Crisp bright hero with two-tone greeting, dual action buttons, social circles, portrait cutout, and clean metric strip.',
+    surfaceLabel: 'Bright Clean',
+    previewImage: ASSET_IMAGES.avatarMale,
+    demoUsername: 'joe',
+  },
   {
     id: 'obsidian',
     name: 'Obsidian Director',
@@ -87,14 +115,14 @@ export const PORTFOLIO_TEMPLATES: TemplateMeta[] = [
 
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   siteName: 'Portfolio',
-  domain: 'portfolio.site.bd',
-  tagline: 'Your personal or business portfolio at portfolio.site.bd/yourname',
+  domain: 'portfolio.sites.bd',
+  tagline: 'Your personal or business portfolio at portfolio.sites.bd/yourname',
   logoUrl: '',
   darkLogoUrl: '',
   heroImageUrl: ASSET_IMAGES.heroStudio,
   supportEmail: 'klorixtech@gmail.com',
   supportWhatsapp: '+880 1700-000000',
-  footerText: 'Portfolio · Hosted on portfolio.site.bd',
+  footerText: 'Portfolio · Hosted on portfolio.sites.bd',
   requireSubscriptionToPublish: true,
   plans: [
     {
@@ -106,7 +134,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
       billingCycle: 'monthly',
       durationDays: 30,
       features: [
-        'Custom URL at portfolio.site.bd/username',
+        'Custom URL at portfolio.sites.bd/username',
         'Access to all Personal & Business templates',
         'Up to 12 portfolio projects & lightbox gallery',
         'Custom logo, portrait & accent color controls',
@@ -124,7 +152,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
       billingCycle: 'yearly',
       durationDays: 365,
       features: [
-        '12 months active hosting at portfolio.site.bd/username',
+        '12 months active hosting at portfolio.sites.bd/username',
         'Unlimited projects, services, timeline & testimonials',
         'Priority template updates & custom brand logo',
         'Full lead capture form with instant inbox alerts',
@@ -184,7 +212,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
 export const DEMO_PORTFOLIOS: Record<string, PortfolioData> = {
   rafiq: {
     ownerUid: 'demo-rafiq',
-    ownerEmail: 'rafiq@portfolio.site.bd',
+    ownerEmail: 'rafiq@portfolio.sites.bd',
     username: 'rafiq',
     portfolioType: 'personal',
     templateId: 'obsidian',
@@ -222,7 +250,7 @@ export const DEMO_PORTFOLIOS: Record<string, PortfolioData> = {
         description:
           'Redesigned multi-currency treasury approvals and hardware signing flows, cutting onboarding drop-off by 38% across 60,000 business accounts.',
         imageUrl: ASSET_IMAGES.projectFintech,
-        liveUrl: 'https://portfolio.site.bd/rafiq',
+        liveUrl: 'https://portfolio.sites.bd/rafiq',
         featured: true,
       },
       {
@@ -234,7 +262,7 @@ export const DEMO_PORTFOLIOS: Record<string, PortfolioData> = {
         description:
           'Created an editorial digital archive and print-matched grid specification for an architectural monograph publisher.',
         imageUrl: ASSET_IMAGES.projectArch,
-        liveUrl: 'https://portfolio.site.bd/rafiq',
+        liveUrl: 'https://portfolio.sites.bd/rafiq',
         featured: false,
       },
       {
@@ -246,7 +274,7 @@ export const DEMO_PORTFOLIOS: Record<string, PortfolioData> = {
         description:
           'End-to-end checkout and merchant inventory cockpit built for high-volume retail teams in South Asia.',
         imageUrl: ASSET_IMAGES.heroStudio,
-        liveUrl: 'https://portfolio.site.bd/rafiq',
+        liveUrl: 'https://portfolio.sites.bd/rafiq',
         featured: false,
       },
     ],
@@ -308,7 +336,7 @@ export const DEMO_PORTFOLIOS: Record<string, PortfolioData> = {
       linkedin: 'https://linkedin.com',
       dribbble: 'https://dribbble.com',
       github: 'https://github.com',
-      website: 'https://portfolio.site.bd/rafiq',
+      website: 'https://portfolio.sites.bd/rafiq',
     },
     sections: {
       showMetrics: true,
@@ -326,7 +354,7 @@ export const DEMO_PORTFOLIOS: Record<string, PortfolioData> = {
 
   sadia: {
     ownerUid: 'demo-sadia',
-    ownerEmail: 'sadia@portfolio.site.bd',
+    ownerEmail: 'sadia@portfolio.sites.bd',
     username: 'sadia',
     portfolioType: 'personal',
     templateId: 'editorial',
@@ -363,7 +391,7 @@ export const DEMO_PORTFOLIOS: Record<string, PortfolioData> = {
         description:
           'Shot on medium-format film across brutalist concrete courtyards in Dhaka, highlighting natural handloom textures.',
         imageUrl: ASSET_IMAGES.projectEditorial,
-        liveUrl: 'https://portfolio.site.bd/sadia',
+        liveUrl: 'https://portfolio.sites.bd/sadia',
         featured: true,
       },
       {
@@ -375,7 +403,7 @@ export const DEMO_PORTFOLIOS: Record<string, PortfolioData> = {
         description:
           '240-page Swiss-bound architectural monograph and matching exhibition stationery system.',
         imageUrl: ASSET_IMAGES.projectArch,
-        liveUrl: 'https://portfolio.site.bd/sadia',
+        liveUrl: 'https://portfolio.sites.bd/sadia',
       },
     ],
     services: [
@@ -423,7 +451,7 @@ export const DEMO_PORTFOLIOS: Record<string, PortfolioData> = {
     socials: {
       instagram: 'https://instagram.com',
       behance: 'https://behance.net',
-      website: 'https://portfolio.site.bd/sadia',
+      website: 'https://portfolio.sites.bd/sadia',
     },
     sections: {
       showMetrics: true,
@@ -479,7 +507,7 @@ export const DEMO_PORTFOLIOS: Record<string, PortfolioData> = {
         description:
           'Complete architectural fit-out, custom oak furniture, and acoustic studio planning for a 6,500 sq ft venture office.',
         imageUrl: ASSET_IMAGES.heroStudio,
-        liveUrl: 'https://portfolio.site.bd/atelier-dhaka',
+        liveUrl: 'https://portfolio.sites.bd/atelier-dhaka',
         featured: true,
       },
       {
@@ -491,7 +519,7 @@ export const DEMO_PORTFOLIOS: Record<string, PortfolioData> = {
         description:
           'Unified corporate identity, embossed stationery, and digital portal for an engineering firm.',
         imageUrl: ASSET_IMAGES.projectArch,
-        liveUrl: 'https://portfolio.site.bd/atelier-dhaka',
+        liveUrl: 'https://portfolio.sites.bd/atelier-dhaka',
       },
       {
         id: 'p3',
@@ -502,7 +530,7 @@ export const DEMO_PORTFOLIOS: Record<string, PortfolioData> = {
         description:
           'Investor-grade web platform and mobile product design delivering +140% qualified enterprise leads in 6 months.',
         imageUrl: ASSET_IMAGES.projectFintech,
-        liveUrl: 'https://portfolio.site.bd/atelier-dhaka',
+        liveUrl: 'https://portfolio.sites.bd/atelier-dhaka',
       },
     ],
     services: [
@@ -558,7 +586,7 @@ export const DEMO_PORTFOLIOS: Record<string, PortfolioData> = {
       },
     ],
     socials: {
-      website: 'https://portfolio.site.bd/atelier-dhaka',
+      website: 'https://portfolio.sites.bd/atelier-dhaka',
       linkedin: 'https://linkedin.com',
       facebook: 'https://facebook.com',
       instagram: 'https://instagram.com',
@@ -616,7 +644,7 @@ export const DEMO_PORTFOLIOS: Record<string, PortfolioData> = {
         description:
           'Headless storefront with sub-second page transitions and local bKash/SSLCommerz checkout optimization.',
         imageUrl: ASSET_IMAGES.projectFintech,
-        liveUrl: 'https://portfolio.site.bd/nova-commerce',
+        liveUrl: 'https://portfolio.sites.bd/nova-commerce',
       },
       {
         id: 'p2',
@@ -627,7 +655,7 @@ export const DEMO_PORTFOLIOS: Record<string, PortfolioData> = {
         description:
           'Editorial lookbook storefront increasing average order value by 29% across mobile shoppers.',
         imageUrl: ASSET_IMAGES.projectEditorial,
-        liveUrl: 'https://portfolio.site.bd/nova-commerce',
+        liveUrl: 'https://portfolio.sites.bd/nova-commerce',
       },
     ],
     services: [
@@ -659,7 +687,7 @@ export const DEMO_PORTFOLIOS: Record<string, PortfolioData> = {
       },
     ],
     socials: {
-      website: 'https://portfolio.site.bd/nova-commerce',
+      website: 'https://portfolio.sites.bd/nova-commerce',
       facebook: 'https://facebook.com',
       linkedin: 'https://linkedin.com',
     },
@@ -679,7 +707,7 @@ export const DEMO_PORTFOLIOS: Record<string, PortfolioData> = {
 
   tanvir: {
     ownerUid: 'demo-tanvir',
-    ownerEmail: 'tanvir@portfolio.site.bd',
+    ownerEmail: 'tanvir@portfolio.sites.bd',
     username: 'tanvir',
     portfolioType: 'personal',
     templateId: 'bento',
@@ -715,7 +743,7 @@ export const DEMO_PORTFOLIOS: Record<string, PortfolioData> = {
         client: 'Internal SaaS',
         description: 'Multi-tenant billing and webhook dispatcher serving 1.2M daily API events.',
         imageUrl: ASSET_IMAGES.projectFintech,
-        liveUrl: 'https://portfolio.site.bd/tanvir',
+        liveUrl: 'https://portfolio.sites.bd/tanvir',
       },
       {
         id: 'p2',
@@ -725,7 +753,7 @@ export const DEMO_PORTFOLIOS: Record<string, PortfolioData> = {
         client: 'Verve Labs',
         description: 'Real-time collaborative project planner built on React and Firestore.',
         imageUrl: ASSET_IMAGES.heroStudio,
-        liveUrl: 'https://portfolio.site.bd/tanvir',
+        liveUrl: 'https://portfolio.sites.bd/tanvir',
       },
     ],
     services: [
@@ -751,7 +779,7 @@ export const DEMO_PORTFOLIOS: Record<string, PortfolioData> = {
     socials: {
       github: 'https://github.com',
       linkedin: 'https://linkedin.com',
-      website: 'https://portfolio.site.bd/tanvir',
+      website: 'https://portfolio.sites.bd/tanvir',
     },
     sections: {
       showMetrics: true,
@@ -764,6 +792,323 @@ export const DEMO_PORTFOLIOS: Record<string, PortfolioData> = {
     },
     views: 640,
     createdAt: '2026-01-25T10:00:00Z',
+    updatedAt: '2026-03-05T10:00:00Z',
+  },
+
+  tahasin: {
+    ownerUid: 'demo-tahasin',
+    ownerEmail: 'tahasinahammed58@gmail.com',
+    username: 'tahasin',
+    portfolioType: 'personal',
+    templateId: 'signal',
+    accentColor: '#FF5500',
+    isPublished: true,
+    brandName: 'Tahasin Ahammed',
+    roleOrCategory: 'AI Engineer & Robotics Specialist',
+    headline: 'Tahasin Ahammed',
+    subheadline:
+      'AI Engineer & Robotics Specialist. Founder of Tiger Tronix. Building intelligent systems at the intersection of ML, deep learning, and hardware automation.',
+    bio: 'I am a passionate Python programmer and Machine Learning enthusiast with hands-on experience in building AI models, deep learning systems, and real-world robotics projects. Currently pursuing my Diploma in Computer Science & Technology at Abul Kalam Polytechnic Institute, Comilla (2022–2026). As the founder of Tiger Tronix and Tree Pen, I merge AI innovation with digital branding.',
+    location: 'Comilla, Bangladesh',
+    email: 'tahasinahammed58@gmail.com',
+    phone: '+880 1838 403958',
+    whatsapp: '+880 1838 403958',
+    availabilityText: 'Available for Projects',
+    ctaLabel: 'Hire Me',
+    ctaUrl: '#contact',
+    logoUrl: '',
+    avatarUrl: ASSET_IMAGES.avatarMale,
+    coverImageUrl: ASSET_IMAGES.avatarMale,
+    typedRoles: [
+      'AI Engineer',
+      'ML Developer',
+      'Robotics Specialist',
+      'Founder of Tiger Tronix',
+      'Python Expert',
+      'Digital Marketer',
+    ],
+    languages: ['Bengali (Native)', 'English (Proficient)', 'Hindi', 'Urdu'],
+    quickFacts: [
+      { id: 'q1', label: 'Location', value: 'Comilla, Bangladesh' },
+      { id: 'q2', label: 'Born', value: '03 December 2005' },
+      { id: 'q3', label: 'Blood Group', value: 'B+' },
+      { id: 'q4', label: 'Availability', value: 'Open to Work' },
+    ],
+    skillItems: [
+      { id: 'sk1', name: 'Python Programming', level: 95, category: 'Core' },
+      { id: 'sk2', name: 'Machine Learning', level: 90, category: 'Core' },
+      { id: 'sk3', name: 'Data Preprocessing & Analysis', level: 88, category: 'Core' },
+      { id: 'sk4', name: 'Robotics & IoT (Arduino)', level: 85, category: 'Core' },
+      { id: 'sk5', name: 'Deep Learning (ANN & CNN)', level: 80, category: 'Core' },
+      { id: 'sk6', name: 'Scikit-Learn & TensorFlow', level: 84, category: 'Tools' },
+      { id: 'sk7', name: 'HTML / CSS / JavaScript', level: 78, category: 'Tools' },
+      { id: 'sk8', name: 'Digital Marketing & SEO', level: 80, category: 'Tools' },
+    ],
+    certifications: [
+      { id: 'c1', title: 'Machine Learning Internship', issuer: 'IT Bangladesh Institute', year: '2023' },
+      { id: 'c2', title: '1st Place — Science Fair', issuer: 'Polytechnic Science Fair', year: '2024' },
+      { id: 'c3', title: 'Python for Data Science', issuer: 'Online Certification', year: '2023' },
+      { id: 'c4', title: 'Deep Learning Foundations', issuer: 'Self-Directed & Coursework', year: '2024' },
+      { id: 'c5', title: 'Arduino & Robotics Award', issuer: 'Abul Kalam Polytechnic Institute', year: '2024' },
+      { id: 'c6', title: 'Founder — Tiger Tronix', issuer: 'Entrepreneurship Recognition', year: '2023' },
+    ],
+    metrics: [
+      { id: 'm1', label: 'ML Models', value: '8+' },
+      { id: 'm2', label: 'Robotics Projects', value: '7+' },
+      { id: 'm3', label: 'Brands Founded', value: '2+' },
+      { id: 'm4', label: 'Total Projects', value: '15+' },
+    ],
+    projects: [
+      {
+        id: 'p1',
+        title: 'Student Enrollment Predictor',
+        category: 'Machine Learning',
+        year: '2025',
+        client: 'Academic Research',
+        description:
+          'ML regression model predicting student enrollment growth based on historical institutional data.',
+        imageUrl: ASSET_IMAGES.projectFintech,
+        liveUrl: 'https://github.com/Tahasin2005/ML-Model-1',
+        featured: true,
+      },
+      {
+        id: 'p2',
+        title: 'CNN Image Classifier',
+        category: 'Deep Learning',
+        year: '2025',
+        client: 'Computer Vision Lab',
+        description:
+          'Convolutional Neural Network for automated image recognition and multi-class dataset classification.',
+        imageUrl: ASSET_IMAGES.projectArch,
+        liveUrl: 'https://github.com/Tahasin2005/ML-Model-4',
+      },
+      {
+        id: 'p3',
+        title: 'Smart Traffic Barrier & Biometrics',
+        category: 'Robotics',
+        year: '2024',
+        client: 'Hardware Automation',
+        description:
+          'Sensor-based automated traffic control and fingerprint access control using Arduino modules.',
+        imageUrl: ASSET_IMAGES.heroStudio,
+        liveUrl: 'https://github.com/Tahasin2005',
+      },
+      {
+        id: 'p4',
+        title: 'Spam Message Classifier',
+        category: 'NLP',
+        year: '2024',
+        client: 'NLP Pipeline',
+        description:
+          'Text classification model using NLP techniques to distinguish spam from legitimate messages.',
+        imageUrl: ASSET_IMAGES.projectEditorial,
+        liveUrl: 'https://github.com/Tahasin2005',
+      },
+      {
+        id: 'p5',
+        title: 'Auto Plant Watering System',
+        category: 'IoT',
+        year: '2024',
+        client: 'Smart Agriculture',
+        description:
+          'Sensor-based automatic plant watering using soil moisture detection and relay control.',
+        imageUrl: ASSET_IMAGES.projectArch,
+        liveUrl: 'https://github.com/Tahasin2005',
+      },
+      {
+        id: 'p6',
+        title: 'Student Performance Predictor',
+        category: 'Machine Learning',
+        year: '2025',
+        client: 'Data Science',
+        description:
+          'Predicting academic outcomes using feature analysis and ML regression techniques on real data.',
+        imageUrl: ASSET_IMAGES.projectFintech,
+        liveUrl: 'https://github.com/Tahasin2005/ML-Model-5',
+      },
+    ],
+    services: [
+      {
+        id: 's1',
+        title: '01. AI & ML Development',
+        description:
+          'Building predictive models, classification systems, and intelligent automation tools using Python, TensorFlow, and Scikit-Learn.',
+        price: 'Custom Quote',
+        deliverables: ['Predictive Modeling', 'Model Training', 'API Integration'],
+      },
+      {
+        id: 's2',
+        title: '02. Robotics & IoT',
+        description:
+          'Custom Arduino and sensor-based hardware automation — from smart barriers to biometric security systems.',
+        price: 'Custom Quote',
+        deliverables: ['Circuit Architecture', 'Sensor Calibration', 'Firmware Build'],
+      },
+      {
+        id: 's3',
+        title: '03. AI Web Applications',
+        description:
+          'Developing intelligent web apps powered by ML backends with clean, functional frontends.',
+        price: 'Custom Quote',
+        deliverables: ['Frontend UI', 'ML Backend', 'Workflow Automation'],
+      },
+    ],
+    experience: [
+      {
+        id: 'e1',
+        role: 'Diploma in Computer Science & Technology',
+        organization: 'Abul Kalam Polytechnic Institute, Comilla',
+        period: '2022 — 2026',
+        summary:
+          'Studying core computer science subjects including programming, networking, database systems, and applied AI.',
+      },
+      {
+        id: 'e2',
+        role: 'Machine Learning Intern',
+        organization: 'IT Bangladesh Institute',
+        period: '2026',
+        summary:
+          'Built and trained ML pipelines for real-world prediction tasks focusing on preprocessing and optimization.',
+      },
+      {
+        id: 'e3',
+        role: 'Founder & CEO — Tiger Tronix',
+        organization: 'Technology Brand, Bangladesh',
+        period: '2023 — Present',
+        summary:
+          'Leading a technology brand specializing in AI solutions, digital marketing, and product design alongside Tree Pen.',
+      },
+    ],
+    skills: [
+      'Python Development',
+      'Machine Learning',
+      'Deep Learning',
+      'Robotics & IoT',
+      'Arduino',
+      'NLP',
+      'Data Science',
+      'Digital Marketing',
+    ],
+    testimonials: [],
+    socials: {
+      github: 'https://github.com/Tahasin2005',
+      linkedin: 'https://linkedin.com/in/tahasin-ahammed',
+      youtube: 'https://youtube.com/@tahasinahammed',
+      facebook: 'https://facebook.com/tahasinahammed8',
+      instagram: 'https://instagram.com/tahasin_ahammed58',
+      behance: 'https://www.behance.net/tahasinahammed',
+      fiverr: 'https://www.fiverr.com/tahasin3122005',
+      upwork: 'https://www.upwork.com/freelancers/~0195914844be6d7d1f',
+      tiktok: 'https://tiktok.com/@tahasin_ahammed58',
+      pinterest: 'https://www.pinterest.com/tahasinahammed58',
+      website: 'https://tahasinahammed.blogspot.com',
+    },
+    sections: {
+      showMetrics: true,
+      showProjects: true,
+      showServices: true,
+      showExperience: true,
+      showSkills: true,
+      showTestimonials: false,
+      showContactForm: true,
+      showCertifications: true,
+      showPresence: true,
+    },
+    views: 1580,
+    createdAt: '2026-02-01T10:00:00Z',
+    updatedAt: '2026-03-05T10:00:00Z',
+  },
+
+  joe: {
+    ownerUid: 'demo-joe',
+    ownerEmail: 'joe@portfolio.sites.bd',
+    username: 'joe',
+    portfolioType: 'personal',
+    templateId: 'clean-pro',
+    accentColor: '#7C3AED',
+    isPublished: true,
+    brandName: 'Joe Greyson',
+    roleOrCategory: 'Frontend Developer & UI Engineer',
+    headline: 'Joe Greyson',
+    subheadline:
+      'I build fast, responsive web applications and accessible design systems with clean React, TypeScript, and modern CSS.',
+    bio: 'Over 6 years helping startups and agencies launch crisp user interfaces that convert visitors into loyal customers.',
+    location: 'London / Remote',
+    email: 'hello@joegreyson.dev',
+    phone: '+44 20 7946 0921',
+    whatsapp: '',
+    availabilityText: 'Available for freelance & full-time roles',
+    ctaLabel: 'Hire Me',
+    ctaUrl: '#contact',
+    logoUrl: '',
+    avatarUrl: ASSET_IMAGES.avatarMale,
+    coverImageUrl: ASSET_IMAGES.heroStudio,
+    typedRoles: ['Frontend Developer', 'UI/UX Designer', 'React Specialist'],
+    metrics: [
+      { id: 'm1', label: 'Years Experience', value: '6 Y.' },
+      { id: 'm2', label: 'Projects Completed', value: '120+' },
+      { id: 'm3', label: 'Happy Clients', value: '58' },
+    ],
+    projects: [
+      {
+        id: 'p1',
+        title: 'Fintech SaaS Marketing & App',
+        category: 'Frontend',
+        year: '2026',
+        client: 'Kinetix',
+        description: 'Responsive web dashboard and conversion landing suite.',
+        imageUrl: ASSET_IMAGES.projectFintech,
+        liveUrl: 'https://portfolio.sites.bd/joe',
+      },
+      {
+        id: 'p2',
+        title: 'Editorial Publishing Platform',
+        category: 'UI Design',
+        year: '2025',
+        client: 'Arkitektura',
+        description: 'Clean reading experience and typographic system.',
+        imageUrl: ASSET_IMAGES.projectArch,
+        liveUrl: 'https://portfolio.sites.bd/joe',
+      },
+    ],
+    services: [
+      {
+        id: 's1',
+        title: 'Frontend Engineering',
+        description: 'Pixel-accurate React & TypeScript builds with full mobile responsiveness.',
+        price: '$1,500',
+        deliverables: ['Responsive UI', 'Clean Code', 'Speed Optimization'],
+      },
+    ],
+    experience: [
+      {
+        id: 'e1',
+        role: 'Senior Frontend Developer',
+        organization: 'Northstar Digital',
+        period: '2023 — Present',
+        summary: 'Leading web architecture and UI component libraries.',
+      },
+    ],
+    skills: ['React', 'TypeScript', 'Tailwind CSS', 'Next.js', 'Figma'],
+    testimonials: [],
+    socials: {
+      linkedin: 'https://linkedin.com',
+      github: 'https://github.com',
+      facebook: 'https://facebook.com',
+    },
+    sections: {
+      showMetrics: true,
+      showProjects: true,
+      showServices: true,
+      showExperience: true,
+      showSkills: true,
+      showTestimonials: false,
+      showContactForm: true,
+      showCertifications: false,
+      showPresence: true,
+    },
+    views: 510,
+    createdAt: '2026-02-05T10:00:00Z',
     updatedAt: '2026-03-05T10:00:00Z',
   },
 };
@@ -855,9 +1200,25 @@ export function createStarterPortfolio(params: {
       },
     ],
     skills: ['Strategy', 'Visual Design', 'Web Development', 'Brand Systems'],
+    typedRoles: [
+      type === 'business' ? 'Creative Studio' : 'Designer & Developer',
+      'Problem Solver',
+      'Digital Builder',
+    ],
+    skillItems: [
+      { id: 'sk1', name: 'Strategy & Architecture', level: 92, category: 'Core' },
+      { id: 'sk2', name: 'UI/UX & Visual Design', level: 88, category: 'Core' },
+      { id: 'sk3', name: 'Web Engineering', level: 85, category: 'Tools' },
+    ],
+    certifications: [],
+    languages: ['Bengali (Native)', 'English (Fluent)'],
+    quickFacts: [
+      { id: 'q1', label: 'Location', value: 'Dhaka, Bangladesh' },
+      { id: 'q2', label: 'Availability', value: 'Open to Work' },
+    ],
     testimonials: [],
     socials: {
-      website: `https://portfolio.site.bd/${cleanUsername}`,
+      website: `https://portfolio.sites.bd/${cleanUsername}`,
     },
     sections: {
       showMetrics: true,
@@ -867,6 +1228,8 @@ export function createStarterPortfolio(params: {
       showSkills: true,
       showTestimonials: false,
       showContactForm: true,
+      showCertifications: true,
+      showPresence: true,
     },
     views: 0,
     createdAt: now,

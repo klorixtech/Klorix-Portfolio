@@ -46,7 +46,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
-  const domain = siteSettings.domain || 'portfolio.site.bd';
+  const domain = siteSettings.domain || 'portfolio.sites.bd';
 
   const setupNewAccountPortfolio = async (
     uid: string,
@@ -163,8 +163,8 @@ export const AuthView: React.FC<AuthViewProps> = ({
             </h1>
             <p className="text-sm text-neutral-600">
               {mode === 'signup'
-                ? `Claim your ${domain}/username address and customize your template.`
-                : 'Manage your portfolio, projects, and subscription status.'}
+                ? `Reserve your ${domain}/username draft, select a subscription plan to claim & publish your live site or connect a custom domain.`
+                : 'Manage your portfolio, custom domain, and subscription status.'}
             </p>
           </div>
 

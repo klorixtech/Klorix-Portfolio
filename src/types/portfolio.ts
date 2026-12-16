@@ -1,8 +1,10 @@
 export type PortfolioType = 'personal' | 'business';
 
 export type TemplateId =
-  | 'editorial'
+  | 'signal'
+  | 'clean-pro'
   | 'obsidian'
+  | 'editorial'
   | 'atelier'
   | 'bento'
   | 'commerce';
@@ -63,6 +65,26 @@ export interface PortfolioExperience {
   summary: string;
 }
 
+export interface PortfolioSkillItem {
+  id: string;
+  name: string;
+  level: number;
+  category?: string;
+}
+
+export interface PortfolioCertification {
+  id: string;
+  title: string;
+  issuer: string;
+  year: string;
+}
+
+export interface PortfolioQuickFact {
+  id: string;
+  label: string;
+  value: string;
+}
+
 export interface PortfolioTestimonial {
   id: string;
   quote: string;
@@ -81,6 +103,10 @@ export interface PortfolioSocials {
   instagram?: string;
   youtube?: string;
   twitter?: string;
+  tiktok?: string;
+  fiverr?: string;
+  upwork?: string;
+  pinterest?: string;
 }
 
 export interface PortfolioSectionsConfig {
@@ -91,12 +117,16 @@ export interface PortfolioSectionsConfig {
   showSkills: boolean;
   showTestimonials: boolean;
   showContactForm: boolean;
+  showCertifications?: boolean;
+  showPresence?: boolean;
 }
 
 export interface PortfolioData {
   ownerUid: string;
   ownerEmail: string;
   username: string;
+  customDomain?: string;
+  customDomainStatus?: 'none' | 'pending' | 'verified';
   portfolioType: PortfolioType;
   templateId: TemplateId;
   accentColor: string;
@@ -116,6 +146,11 @@ export interface PortfolioData {
   logoUrl: string;
   avatarUrl: string;
   coverImageUrl: string;
+  typedRoles?: string[];
+  languages?: string[];
+  quickFacts?: PortfolioQuickFact[];
+  skillItems?: PortfolioSkillItem[];
+  certifications?: PortfolioCertification[];
   metrics: PortfolioMetric[];
   projects: PortfolioProject[];
   services: PortfolioService[];

@@ -2,20 +2,31 @@ import React, { useState } from 'react';
 import {
   Check,
   Eye,
+  Globe,
   Loader2,
+  Lock,
   Plus,
   Save,
   Trash2,
 } from 'lucide-react';
 import { PORTFOLIO_TEMPLATES, sanitizeUsername } from '../data/defaults';
-import { checkUsernameAvailable, savePortfolio } from '../lib/firestoreService';
+import {
+  checkCustomDomainAvailable,
+  checkUsernameAvailable,
+  normalizeCustomDomain,
+  savePortfolio,
+  verifyDomainDns,
+} from '../lib/firestoreService';
 import { AppRoute } from '../lib/router';
 import {
+  PortfolioCertification,
   PortfolioData,
   PortfolioExperience,
   PortfolioMetric,
   PortfolioProject,
+  PortfolioQuickFact,
   PortfolioService,
+  PortfolioSkillItem,
   PortfolioTestimonial,
   SiteSettings,
   TemplateId,
@@ -39,7 +50,8 @@ type EditorTab =
   | 'projects'
   | 'services'
   | 'experience'
-  | 'contact';
+  | 'contact'
+  | 'domain';
 
 const ACCENT_PRESETS = [
   '#1E40AF',
@@ -67,11 +79,26 @@ export const PortfolioEditor: React.FC<PortfolioEditorProps> = ({
   const [saveMessage, setSaveMessage] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [skillsInput, setSkillsInput] = useState(initialPortfolio.skills.join(', '));
+  const [typedRolesInput, setTypedRolesInput] = useState(
+    (initialPortfolio.typedRoles || []).join(', ')
+  );
+  const [languagesInput, setLanguagesInput] = useState(
+    (initialPortfolio.languages || []).join(', ')
+  );
   const [usernameStatus, setUsernameStatus] = useState<string>('');
+  const [domainCheckMsg, setDomainCheckMsg] = useState<string>('');
+  const [checkingDns, setCheckingDns] = useState(false);
+  const [dnsResult, setDnsResult] = useState<{
+    resolved: boolean;
+    matchesTarget: boolean;
+    records: string[];
+  } | null>(null);
 
-  const domain = siteSettings.domain || 'portfolio.site.bd';
+  const domain = siteSettings.domain || 'portfolio.sites.bd';
+  const canClaimDomain = canPublish || isAdminMode;
 
   const handleUsernameCheck = async (val: string) => {
+    if (!canClaimDomain) return;
     const clean = sanitizeUsername(val);
     setDraft((prev) => ({ ...prev, username: clean }));
     if (!clean || clean.length < 2) {
@@ -91,11 +118,26 @@ export const PortfolioEditor: React.FC<PortfolioEditorProps> = ({
         .split(',')
         .map((s) => s.trim())
         .filter(Boolean);
+      const parsedTypedRoles = typedRolesInput
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const parsedLanguages = languagesInput
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
 
       const finalDraft: PortfolioData = {
         ...draft,
+        username: canClaimDomain ? draft.username : savedUsername,
+        customDomain: canClaimDomain ? draft.customDomain || '' : initialPortfolio.customDomain || '',
+        customDomainStatus: canClaimDomain
+          ? draft.customDomainStatus || 'none'
+          : initialPortfolio.customDomainStatus || 'none',
         skills: parsedSkills,
-        isPublished: canPublish || isAdminMode ? draft.isPublished : false,
+        typedRoles: parsedTypedRoles,
+        languages: parsedLanguages,
+        isPublished: canClaimDomain ? draft.isPublished : false,
       };
 
       const saved = await savePortfolio(finalDraft, savedUsername);
@@ -166,6 +208,34 @@ export const PortfolioEditor: React.FC<PortfolioEditorProps> = ({
     setDraft((p) => ({ ...p, testimonials: [...p.testimonials, item] }));
   };
 
+  const addQuickFact = () => {
+    const item: PortfolioQuickFact = {
+      id: `qf-${Date.now()}`,
+      label: 'Specialty',
+      value: 'AI & Product Architecture',
+    };
+    setDraft((p) => ({ ...p, quickFacts: [...(p.quickFacts || []), item] }));
+  };
+
+  const addSkillItem = () => {
+    const item: PortfolioSkillItem = {
+      id: `sk-${Date.now()}`,
+      name: 'New Skill',
+      level: 85,
+    };
+    setDraft((p) => ({ ...p, skillItems: [...(p.skillItems || []), item] }));
+  };
+
+  const addCertification = () => {
+    const item: PortfolioCertification = {
+      id: `cert-${Date.now()}`,
+      title: 'Certification / Award Title',
+      issuer: 'Issuing Organization',
+      year: String(new Date().getFullYear()),
+    };
+    setDraft((p) => ({ ...p, certifications: [...(p.certifications || []), item] }));
+  };
+
   if (previewOpen) {
     return (
       <div className="space-y-4">
@@ -188,6 +258,14 @@ export const PortfolioEditor: React.FC<PortfolioEditorProps> = ({
             portfolio={{
               ...draft,
               skills: skillsInput
+                .split(',')
+                .map((s) => s.trim())
+                .filter(Boolean),
+              typedRoles: typedRolesInput
+                .split(',')
+                .map((s) => s.trim())
+                .filter(Boolean),
+              languages: languagesInput
                 .split(',')
                 .map((s) => s.trim())
                 .filter(Boolean),
@@ -286,6 +364,7 @@ export const PortfolioEditor: React.FC<PortfolioEditorProps> = ({
             ['services', `Services (${draft.services.length})`],
             ['experience', 'Experience & Reviews'],
             ['contact', 'Contact & Sections'],
+            ['domain', 'Custom Domain'],
           ] as [EditorTab, string][]
         ).map(([id, label]) => (
           <button
@@ -309,20 +388,46 @@ export const PortfolioEditor: React.FC<PortfolioEditorProps> = ({
           <div className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-neutral-700">
-                  Portfolio URL Username
-                </label>
-                <div className="flex items-center rounded-lg border border-neutral-200 px-3">
+                <div className="flex items-center justify-between gap-2">
+                  <label className="text-xs font-medium text-neutral-700">
+                    Portfolio URL Username
+                  </label>
+                  {!canClaimDomain && (
+                    <button
+                      type="button"
+                      onClick={onRequestUpgrade}
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1E40AF] hover:underline cursor-pointer"
+                    >
+                      <Lock className="w-3 h-3" />
+                      <span>Subscribe to Claim Custom URL</span>
+                    </button>
+                  )}
+                </div>
+                <div
+                  className={`flex items-center rounded-lg border px-3 ${
+                    canClaimDomain
+                      ? 'border-neutral-200 bg-white'
+                      : 'border-neutral-200 bg-neutral-100/80 text-neutral-500'
+                  }`}
+                >
                   <span className="text-xs text-neutral-400 shrink-0">{domain}/</span>
                   <input
                     type="text"
                     value={draft.username}
+                    disabled={!canClaimDomain}
                     onChange={(e) => handleUsernameCheck(e.target.value)}
-                    className="w-full py-2.5 pl-1 text-sm font-semibold focus:outline-none"
+                    className="w-full py-2.5 pl-1 text-sm font-semibold focus:outline-none bg-transparent disabled:cursor-not-allowed"
                   />
                 </div>
-                {usernameStatus && (
-                  <p className="text-[11px] text-neutral-500">{usernameStatus}</p>
+                {!canClaimDomain ? (
+                  <p className="text-[11px] text-amber-700">
+                    Draft workspace active. Activate a subscription plan to claim your live domain
+                    slug or connect a custom domain.
+                  </p>
+                ) : (
+                  usernameStatus && (
+                    <p className="text-[11px] text-neutral-500">{usernameStatus}</p>
+                  )
                 )}
               </div>
 
@@ -432,6 +537,33 @@ export const PortfolioEditor: React.FC<PortfolioEditorProps> = ({
               </div>
             </div>
 
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-neutral-700">
+                  Animated Hero Roles (comma separated)
+                </label>
+                <input
+                  type="text"
+                  value={typedRolesInput}
+                  onChange={(e) => setTypedRolesInput(e.target.value)}
+                  placeholder="AI Engineer, Robotics Specialist, Tech Founder"
+                  className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-neutral-200"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-neutral-700">
+                  Languages Spoken (comma separated)
+                </label>
+                <input
+                  type="text"
+                  value={languagesInput}
+                  onChange={(e) => setLanguagesInput(e.target.value)}
+                  placeholder="Bengali (Native), English (Fluent)"
+                  className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-neutral-200"
+                />
+              </div>
+            </div>
+
             <div className="pt-4 border-t border-neutral-200 grid grid-cols-1 gap-6">
               <MediaUploader
                 label="Brand / Personal Logo (Optional)"
@@ -504,6 +636,69 @@ export const PortfolioEditor: React.FC<PortfolioEditorProps> = ({
                         setDraft((p) => ({
                           ...p,
                           metrics: p.metrics.filter((x) => x.id !== m.id),
+                        }))
+                      }
+                      className="p-1.5 text-neutral-400 hover:text-red-600 cursor-pointer"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Quick Facts (Shown in Signal Full-Screen About Card) */}
+            <div className="pt-4 border-t border-neutral-200 space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-sm font-semibold text-neutral-900">Quick Facts Panel</h3>
+                  <p className="text-xs text-neutral-500">
+                    Key highlights displayed beside your bio in Signal &amp; Studio layouts.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={addQuickFact}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-neutral-200 hover:bg-neutral-50 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Add Fact</span>
+                </button>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {(draft.quickFacts || []).map((qf, idx) => (
+                  <div
+                    key={qf.id}
+                    className="p-3 rounded-lg border border-neutral-200 flex items-center gap-2"
+                  >
+                    <input
+                      type="text"
+                      value={qf.label}
+                      onChange={(e) => {
+                        const next = [...(draft.quickFacts || [])];
+                        next[idx] = { ...qf, label: e.target.value };
+                        setDraft((p) => ({ ...p, quickFacts: next }));
+                      }}
+                      placeholder="Label (e.g. Education)"
+                      className="w-32 px-2.5 py-1.5 text-xs font-semibold rounded border border-neutral-200"
+                    />
+                    <input
+                      type="text"
+                      value={qf.value}
+                      onChange={(e) => {
+                        const next = [...(draft.quickFacts || [])];
+                        next[idx] = { ...qf, value: e.target.value };
+                        setDraft((p) => ({ ...p, quickFacts: next }));
+                      }}
+                      placeholder="Detail value"
+                      className="flex-1 px-2.5 py-1.5 text-xs rounded border border-neutral-200"
+                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setDraft((p) => ({
+                          ...p,
+                          quickFacts: (p.quickFacts || []).filter((x) => x.id !== qf.id),
                         }))
                       }
                       className="p-1.5 text-neutral-400 hover:text-red-600 cursor-pointer"
@@ -854,6 +1049,76 @@ export const PortfolioEditor: React.FC<PortfolioEditorProps> = ({
               />
             </div>
 
+            {/* Skill Proficiency Bars */}
+            <div className="space-y-3 pt-4 border-t border-neutral-200">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-sm font-semibold text-neutral-900">
+                    Skill Proficiency Bars (%)
+                  </h3>
+                  <p className="text-xs text-neutral-500">
+                    Used for progress bars in Signal Full-Screen &amp; Studio Light Pro templates.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={addSkillItem}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-neutral-200 hover:bg-neutral-50 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Add Skill Bar</span>
+                </button>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {(draft.skillItems || []).map((sk, idx) => (
+                  <div
+                    key={sk.id}
+                    className="p-3 rounded-lg border border-neutral-200 flex items-center gap-2"
+                  >
+                    <input
+                      type="text"
+                      value={sk.name}
+                      onChange={(e) => {
+                        const next = [...(draft.skillItems || [])];
+                        next[idx] = { ...sk, name: e.target.value };
+                        setDraft((p) => ({ ...p, skillItems: next }));
+                      }}
+                      placeholder="Skill name"
+                      className="flex-1 px-2.5 py-1.5 text-xs font-medium rounded border border-neutral-200"
+                    />
+                    <input
+                      type="number"
+                      min={10}
+                      max={100}
+                      value={sk.level}
+                      onChange={(e) => {
+                        const next = [...(draft.skillItems || [])];
+                        next[idx] = {
+                          ...sk,
+                          level: Math.max(10, Math.min(100, Number(e.target.value) || 0)),
+                        };
+                        setDraft((p) => ({ ...p, skillItems: next }));
+                      }}
+                      className="w-16 px-2 py-1.5 text-xs font-mono-tabular rounded border border-neutral-200"
+                    />
+                    <span className="text-xs text-neutral-400">%</span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setDraft((p) => ({
+                          ...p,
+                          skillItems: (p.skillItems || []).filter((x) => x.id !== sk.id),
+                        }))
+                      }
+                      className="p-1.5 text-neutral-400 hover:text-red-600 cursor-pointer"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+
             {/* Experience */}
             <div className="space-y-4 pt-4 border-t border-neutral-200">
               <div className="flex items-center justify-between">
@@ -1017,6 +1282,80 @@ export const PortfolioEditor: React.FC<PortfolioEditorProps> = ({
                 </div>
               ))}
             </div>
+
+            {/* Certifications & Honors */}
+            <div className="space-y-4 pt-4 border-t border-neutral-200">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-sm font-semibold text-neutral-900">
+                    Certifications &amp; Honors
+                  </h3>
+                  <p className="text-xs text-neutral-500">
+                    Highlighted in the Credentials grid on Signal Full-Screen portfolios.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={addCertification}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-neutral-200 hover:bg-neutral-50 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Add Credential</span>
+                </button>
+              </div>
+              {(draft.certifications || []).map((cert, idx) => (
+                <div
+                  key={cert.id}
+                  className="p-3.5 rounded-xl border border-neutral-200 bg-neutral-50/60 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center"
+                >
+                  <input
+                    type="text"
+                    value={cert.title}
+                    onChange={(e) => {
+                      const next = [...(draft.certifications || [])];
+                      next[idx] = { ...cert, title: e.target.value };
+                      setDraft((p) => ({ ...p, certifications: next }));
+                    }}
+                    placeholder="Certificate / Award Title"
+                    className="sm:col-span-5 px-3 py-2 text-xs rounded-lg border border-neutral-200 bg-white"
+                  />
+                  <input
+                    type="text"
+                    value={cert.issuer}
+                    onChange={(e) => {
+                      const next = [...(draft.certifications || [])];
+                      next[idx] = { ...cert, issuer: e.target.value };
+                      setDraft((p) => ({ ...p, certifications: next }));
+                    }}
+                    placeholder="Issuer (e.g. Coursera, Microsoft)"
+                    className="sm:col-span-4 px-3 py-2 text-xs rounded-lg border border-neutral-200 bg-white"
+                  />
+                  <input
+                    type="text"
+                    value={cert.year}
+                    onChange={(e) => {
+                      const next = [...(draft.certifications || [])];
+                      next[idx] = { ...cert, year: e.target.value };
+                      setDraft((p) => ({ ...p, certifications: next }));
+                    }}
+                    placeholder="Year"
+                    className="sm:col-span-2 px-3 py-2 text-xs font-mono-tabular rounded-lg border border-neutral-200 bg-white"
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setDraft((p) => ({
+                        ...p,
+                        certifications: (p.certifications || []).filter((x) => x.id !== cert.id),
+                      }))
+                    }
+                    className="sm:col-span-1 p-2 text-neutral-400 hover:text-red-600 cursor-pointer justify-self-end"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              ))}
+            </div>
           </div>
         )}
 
@@ -1075,6 +1414,12 @@ export const PortfolioEditor: React.FC<PortfolioEditorProps> = ({
                   ['dribbble', 'Dribbble URL'],
                   ['facebook', 'Facebook URL'],
                   ['instagram', 'Instagram URL'],
+                  ['youtube', 'YouTube URL'],
+                  ['twitter', 'X / Twitter URL'],
+                  ['tiktok', 'TikTok URL'],
+                  ['fiverr', 'Fiverr URL'],
+                  ['upwork', 'Upwork URL'],
+                  ['pinterest', 'Pinterest URL'],
                 ] as const
               ).map(([key, label]) => (
                 <div key={key} className="space-y-1">
@@ -1097,7 +1442,7 @@ export const PortfolioEditor: React.FC<PortfolioEditorProps> = ({
 
             <div className="pt-4 border-t border-neutral-200 space-y-3">
               <h3 className="text-xs font-semibold text-neutral-900">Visible Portfolio Sections</h3>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
                 {(
                   [
                     ['showMetrics', 'Metrics Row'],
@@ -1105,7 +1450,9 @@ export const PortfolioEditor: React.FC<PortfolioEditorProps> = ({
                     ['showServices', 'Services'],
                     ['showExperience', 'Experience'],
                     ['showSkills', 'Skills'],
+                    ['showCertifications', 'Certifications'],
                     ['showTestimonials', 'Testimonials'],
+                    ['showPresence', 'Online Presence'],
                     ['showContactForm', 'Contact Form'],
                   ] as const
                 ).map(([key, label]) => (
@@ -1115,7 +1462,7 @@ export const PortfolioEditor: React.FC<PortfolioEditorProps> = ({
                   >
                     <input
                       type="checkbox"
-                      checked={draft.sections[key]}
+                      checked={draft.sections[key] ?? true}
                       onChange={(e) =>
                         setDraft((p) => ({
                           ...p,
@@ -1127,6 +1474,203 @@ export const PortfolioEditor: React.FC<PortfolioEditorProps> = ({
                   </label>
                 ))}
               </div>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'domain' && (
+          <div className="space-y-6">
+            <div className="space-y-1.5">
+              <h3 className="text-base font-bold text-neutral-950 font-display">
+                Connect Your Own Custom Domain
+              </h3>
+              <p className="text-xs text-neutral-600 leading-relaxed max-w-2xl">
+                Connect a personal or company domain (such as <code>www.yourname.com</code>) so
+                visitors opening that domain see your portfolio directly instead of{' '}
+                <code>{domain}/{draft.username}</code>.
+              </p>
+            </div>
+
+            {!canClaimDomain && (
+              <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-3 text-xs text-amber-900">
+                <span>
+                  Custom domain connection unlocks after you activate a subscription plan. Once
+                  subscribed, you can claim your free {domain}/username or bind your own domain.
+                </span>
+                {onRequestUpgrade && (
+                  <button
+                    type="button"
+                    onClick={onRequestUpgrade}
+                    className="px-3.5 py-2 rounded-lg bg-neutral-900 text-white font-semibold cursor-pointer whitespace-nowrap shrink-0"
+                  >
+                    Activate Subscription
+                  </button>
+                )}
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+              <div className="md:col-span-7 space-y-1.5">
+                <label className="text-xs font-medium text-neutral-700">
+                  Custom Domain Name
+                </label>
+                <div
+                  className={`flex items-center rounded-lg border px-3 ${
+                    canClaimDomain
+                      ? 'border-neutral-200 bg-white'
+                      : 'border-neutral-200 bg-neutral-100/80 text-neutral-400'
+                  }`}
+                >
+                  <Globe className="w-4 h-4 text-neutral-400 shrink-0 mr-2" />
+                  <input
+                    type="text"
+                    disabled={!canClaimDomain}
+                    value={draft.customDomain || ''}
+                    onChange={async (e) => {
+                      if (!canClaimDomain) return;
+                      const clean = normalizeCustomDomain(e.target.value);
+                      setDraft((p) => ({
+                        ...p,
+                        customDomain: clean,
+                        customDomainStatus: clean
+                          ? isAdminMode
+                            ? p.customDomainStatus || 'verified'
+                            : 'pending'
+                          : 'none',
+                      }));
+                      setDnsResult(null);
+                      if (!clean) {
+                        setDomainCheckMsg('');
+                        return;
+                      }
+                      const avail = await checkCustomDomainAvailable(clean, savedUsername);
+                      setDomainCheckMsg(
+                        avail.available
+                          ? `Available: ${avail.clean}`
+                          : 'Domain already linked to another portfolio or invalid format'
+                      );
+                    }}
+                    placeholder="www.yourname.com"
+                    className="w-full py-2.5 text-sm font-mono-tabular focus:outline-none bg-transparent disabled:cursor-not-allowed"
+                  />
+                </div>
+                {domainCheckMsg && (
+                  <p className="text-[11px] text-neutral-500">{domainCheckMsg}</p>
+                )}
+              </div>
+
+              <div className="md:col-span-5 flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  disabled={!canClaimDomain || !draft.customDomain || checkingDns}
+                  onClick={async () => {
+                    if (!canClaimDomain || !draft.customDomain) return;
+                    setCheckingDns(true);
+                    const res = await verifyDomainDns(draft.customDomain, domain);
+                    setDnsResult(res);
+                    if (res.matchesTarget) {
+                      setDraft((p) => ({ ...p, customDomainStatus: 'verified' }));
+                    }
+                    setCheckingDns(false);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold rounded-lg border border-neutral-300 bg-white hover:bg-neutral-50 cursor-pointer disabled:opacity-50"
+                >
+                  {checkingDns && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  <span>Check Live DNS</span>
+                </button>
+
+                {canClaimDomain && draft.customDomain && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDraft((p) => ({
+                        ...p,
+                        customDomain: '',
+                        customDomainStatus: 'none',
+                      }));
+                      setDomainCheckMsg('');
+                      setDnsResult(null);
+                    }}
+                    className="px-3 py-2.5 text-xs font-medium text-neutral-600 hover:text-red-600 cursor-pointer"
+                  >
+                    Disconnect
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {draft.customDomain && (
+              <div className="p-4 rounded-xl border border-neutral-200 bg-neutral-50 text-xs space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-semibold text-neutral-900">
+                    Domain Status:{' '}
+                    <span className="capitalize">
+                      {draft.customDomainStatus || 'pending'}
+                    </span>
+                  </span>
+                  {isAdminMode && (
+                    <select
+                      value={draft.customDomainStatus || 'pending'}
+                      onChange={(e) =>
+                        setDraft((p) => ({
+                          ...p,
+                          customDomainStatus: e.target.value as 'none' | 'pending' | 'verified',
+                        }))
+                      }
+                      className="px-2.5 py-1 rounded border border-neutral-300 bg-white text-xs"
+                    >
+                      <option value="pending">Pending Verification</option>
+                      <option value="verified">Verified</option>
+                      <option value="none">Disabled</option>
+                    </select>
+                  )}
+                </div>
+
+                {dnsResult && (
+                  <p className={dnsResult.matchesTarget ? 'text-emerald-700' : 'text-amber-700'}>
+                    {dnsResult.matchesTarget
+                      ? `DNS Verified! Found records: ${dnsResult.records.join(', ')}`
+                      : dnsResult.resolved
+                        ? `Found DNS (${dnsResult.records.join(', ')}), but it does not point to ${domain} yet.`
+                        : 'No CNAME or A records detected yet. DNS propagation can take 5–30 minutes.'}
+                  </p>
+                )}
+              </div>
+            )}
+
+            <div className="p-5 rounded-xl border border-neutral-200 bg-white space-y-3 text-xs text-neutral-700">
+              <p className="font-semibold text-neutral-950">
+                DNS Configuration Steps (at your domain registrar)
+              </p>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left font-mono-tabular text-[11px]">
+                  <thead className="border-b border-neutral-200 text-neutral-500">
+                    <tr>
+                      <th className="py-2 pr-4">Type</th>
+                      <th className="py-2 pr-4">Host / Name</th>
+                      <th className="py-2">Target / Value</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-neutral-100">
+                    <tr>
+                      <td className="py-2 pr-4 font-semibold">CNAME</td>
+                      <td className="py-2 pr-4">www (or subdomain)</td>
+                      <td className="py-2">{domain}</td>
+                    </tr>
+                    <tr>
+                      <td className="py-2 pr-4 font-semibold">A (Root @)</td>
+                      <td className="py-2 pr-4">@</td>
+                      <td className="py-2">
+                        185.199.108.153 · 185.199.109.153 (or Cloudflare/Firebase Hosting IP)
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p className="text-neutral-500">
+                Save your changes above after entering your domain, then click &ldquo;Check Live
+                DNS&rdquo; once your registrar records propagate.
+              </p>
             </div>
           </div>
         )}

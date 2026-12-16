@@ -34,7 +34,7 @@ export const UI_COPY: Record<
     createPortfolio: 'Create Portfolio',
     heroHeadline: 'Your personal or business portfolio at one clean link.',
     heroLead:
-      'Pick a refined template, customize every project, service, logo, and bio from your dashboard, and share your live portfolio.site.bd address with clients worldwide.',
+      'Pick a refined template, customize every project, service, logo, and bio from your dashboard, and share your live portfolio.sites.bd address with clients worldwide.',
     claimPlaceholder: 'your-name',
     claimButton: 'Claim Link',
     templatesTitle: 'Crafted templates for individuals and studios',
@@ -45,7 +45,7 @@ export const UI_COPY: Record<
       'Build your draft immediately. Activate a plan via bKash, Nagad, or bank transfer to publish your custom portfolio link.',
     showcaseTitle: 'Live portfolio examples',
     showcaseLead:
-      'Click any profile below to inspect how personal creators and studios present their work on portfolio.site.bd.',
+      'Click any profile below to inspect how personal creators and studios present their work on portfolio.sites.bd.',
     selectPlan: 'Choose Plan',
     previewLive: 'Open Live Preview',
   },
@@ -59,7 +59,7 @@ export const UI_COPY: Record<
     createPortfolio: 'পোর্টফোলিও তৈরি করুন',
     heroHeadline: 'আপনার ব্যক্তিগত বা বিজনেস পোর্টফোলিও এখন একটি সুন্দর লিংকে।',
     heroLead:
-      'পছন্দের টেম্পলেট বেছে নিন, লোগো, প্রোজেক্ট, সার্ভিস ও বায়ো নিজের মতো এডিট করুন এবং আপনার portfolio.site.bd ইউআরএল যে কারো সাথে শেয়ার করুন।',
+      'পছন্দের টেম্পলেট বেছে নিন, লোগো, প্রোজেক্ট, সার্ভিস ও বায়ো নিজের মতো এডিট করুন এবং আপনার portfolio.sites.bd ইউআরএল যে কারো সাথে শেয়ার করুন।',
     claimPlaceholder: 'your-name',
     claimButton: 'লিংক নিন',
     templatesTitle: 'পার্সোনাল ও বিজনেস পোর্টফোলিওর জন্য প্রফেশনাল টেম্পলেট',
@@ -70,7 +70,7 @@ export const UI_COPY: Record<
       'ফ্রিতে আপনার পোর্টফোলিও ড্রাফট সাজিয়ে নিন। বিকাশ, নগদ বা ব্যাংক পেমেন্টের মাধ্যমে সাবস্ক্রিপশন অ্যাক্টিভ করে পাবলিশ করুন।',
     showcaseTitle: 'লাইভ পোর্টফোলিও উদাহরণ',
     showcaseLead:
-      'নিচের যেকোনো প্রোফাইলে ক্লিক করে দেখুন কীভাবে portfolio.site.bd লিংকে পোর্টফোলিও লাইভ হয়।',
+      'নিচের যেকোনো প্রোফাইলে ক্লিক করে দেখুন কীভাবে portfolio.sites.bd লিংকে পোর্টফোলিও লাইভ হয়।',
     selectPlan: 'প্ল্যান বেছে নিন',
     previewLive: 'লাইভ প্রিভিউ দেখুন',
   },

@@ -180,6 +180,115 @@ export async function getPortfolioByUsername(
   return { portfolio: null, source: 'firestore' };
 }
 
+export function normalizeCustomDomain(raw: string): string {
+  return raw
+    .trim()
+    .toLowerCase()
+    .replace(/^https?:\/\//, '')
+    .replace(/\/.*$/, '')
+    .replace(/:\d+$/, '');
+}
+
+export async function getPortfolioByCustomDomain(
+  hostname: string
+): Promise<PortfolioData | null> {
+  const clean = normalizeCustomDomain(hostname);
+  if (!clean) return null;
+
+  const candidates = clean.startsWith('www.')
+    ? [clean, clean.slice(4)]
+    : [clean, `www.${clean}`];
+
+  for (const candidate of candidates) {
+    try {
+      const q = query(
+        collection(db, 'portfolios'),
+        where('customDomain', '==', candidate),
+        where('isPublished', '==', true),
+        limit(1)
+      );
+      const snap = await getDocs(q);
+      if (!snap.empty) {
+        return snap.docs[0].data() as PortfolioData;
+      }
+    } catch {
+      // Continue trying alternate www/apex form
+    }
+  }
+  return null;
+}
+
+export async function checkCustomDomainAvailable(
+  rawDomain: string,
+  currentUsername?: string
+): Promise<{ available: boolean; clean: string }> {
+  const clean = normalizeCustomDomain(rawDomain);
+  if (!clean || !clean.includes('.')) {
+    return { available: false, clean };
+  }
+  try {
+    const q = query(collection(db, 'portfolios'), where('customDomain', '==', clean), limit(1));
+    const snap = await getDocs(q);
+    if (snap.empty) return { available: true, clean };
+    const existing = snap.docs[0].data() as PortfolioData;
+    return {
+      available: Boolean(currentUsername && existing.username === sanitizeUsername(currentUsername)),
+      clean,
+    };
+  } catch {
+    return { available: true, clean };
+  }
+}
+
+export async function verifyDomainDns(
+  rawDomain: string,
+  expectedHost = 'portfolio.sites.bd'
+): Promise<{
+  resolved: boolean;
+  matchesTarget: boolean;
+  records: string[];
+}> {
+  const clean = normalizeCustomDomain(rawDomain);
+  if (!clean) {
+    return { resolved: false, matchesTarget: false, records: [] };
+  }
+  try {
+    const res = await fetch(
+      `https://dns.google/resolve?name=${encodeURIComponent(clean)}&type=CNAME`
+    );
+    const json = (await res.json()) as {
+      Answer?: Array<{ data?: string; type?: number }>;
+    };
+    const cnameRecords = (json.Answer || [])
+      .map((a) => (a.data || '').replace(/\.$/, '').toLowerCase())
+      .filter(Boolean);
+
+    if (cnameRecords.length > 0) {
+      const matches = cnameRecords.some(
+        (r) => r === expectedHost.toLowerCase() || r.endsWith('.github.io') || r.endsWith('.web.app')
+      );
+      return { resolved: true, matchesTarget: matches, records: cnameRecords };
+    }
+
+    const aRes = await fetch(
+      `https://dns.google/resolve?name=${encodeURIComponent(clean)}&type=A`
+    );
+    const aJson = (await aRes.json()) as {
+      Answer?: Array<{ data?: string }>;
+    };
+    const aRecords = (aJson.Answer || []).map((a) => a.data || '').filter(Boolean);
+    const githubIps = ['185.199.108.153', '185.199.109.153', '185.199.110.153', '185.199.111.153'];
+    const matchesA = aRecords.some((ip) => githubIps.includes(ip));
+    return {
+      resolved: aRecords.length > 0,
+      matchesTarget: matchesA,
+      records: aRecords,
+    };
+  } catch {
+    return { resolved: false, matchesTarget: false, records: [] };
+  }
+}
+
 export async function getPortfolioByUid(uid: string): Promise<PortfolioData | null> {
   try {
     const q = query(collection(db, 'portfolios'), where('ownerUid', '==', uid), limit(1));
@@ -253,9 +362,14 @@ export async function savePortfolio(
   }
 
   const now = new Date().toISOString();
+  const cleanDomain = portfolio.customDomain
+    ? normalizeCustomDomain(portfolio.customDomain)
+    : '';
   const payload: PortfolioData = {
     ...portfolio,
     username: cleanUsername,
+    customDomain: cleanDomain,
+    customDomainStatus: cleanDomain ? portfolio.customDomainStatus || 'pending' : 'none',
     updatedAt: now,
     createdAt: portfolio.createdAt || now,
   };

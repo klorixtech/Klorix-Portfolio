@@ -6,19 +6,19 @@
     <title>Portfolio — Dynamic Personal &amp; Business Portfolios</title>
     <meta
       name="description"
-      content="Create and publish dynamic personal or business portfolios at portfolio.site.bd/username."
+      content="Create and publish dynamic personal or business portfolios at portfolio.sites.bd/username."
     />
-    <meta property="og:title" content="Portfolio — portfolio.site.bd" />
+    <meta property="og:title" content="Portfolio — portfolio.sites.bd" />
     <meta
       property="og:description"
-      content="Create and publish dynamic personal or business portfolios at portfolio.site.bd/username."
+      content="Create and publish dynamic personal or business portfolios at portfolio.sites.bd/username."
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap"
       rel="stylesheet"
     />
     <script>
@@ -39,6 +39,47 @@
   </head>
   <body class="bg-[#FAF9F7] text-[#111111] antialiased selection:bg-[#1E40AF] selection:text-white">
     <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <script type="module" src="/src/main.tsx" onerror="window.__loadStaticFallback && window.__loadStaticFallback()"></script>
+    <!--RAW_GITHUB_FALLBACK_START-->
+    <script>
+      (function () {
+        var loaded = false;
+        window.__loadStaticFallback = function () {
+          if (loaded || window.__PORTFOLIO_APP_BOOTED__) return;
+          loaded = true;
+          var host = window.location.hostname;
+          var path = window.location.pathname;
+          var base = '/';
+          if (host.endsWith('.github.io')) {
+            var seg = path.split('/').filter(Boolean)[0];
+            if (seg) base = '/' + seg + '/';
+          }
+          var css = document.createElement('link');
+          css.rel = 'stylesheet';
+          css.href = base + 'gh-static/app.css';
+          document.head.appendChild(css);
+          var js = document.createElement('script');
+          js.type = 'module';
+          js.src = base + 'gh-static/app.js';
+          document.body.appendChild(js);
+        };
+        window.addEventListener(
+          'error',
+          function (e) {
+            var t = e && e.target;
+            if (t && t.tagName === 'SCRIPT' && t.src && t.src.indexOf('/src/main.tsx') !== -1) {
+              window.__loadStaticFallback();
+            }
+          },
+          true
+        );
+        setTimeout(function () {
+          if (!window.__PORTFOLIO_APP_BOOTED__) {
+            window.__loadStaticFallback();
+          }
+        }, 900);
+      })();
+    </script>
+    <!--RAW_GITHUB_FALLBACK_END-->
   </body>
 </html>

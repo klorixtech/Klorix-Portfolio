@@ -36,10 +36,10 @@ export const TopNav: React.FC<TopNavProps> = ({
 
   return (
     <header className="sticky top-0 z-40 bg-[#FAF9F7]/95 backdrop-blur-sm border-b border-neutral-200">
-      <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-8">
+      <div className="fluid-container h-16 flex items-center justify-between gap-8">
         {/* Zone 1: Single-element Brand wordmark */}
         <a
-          href="/"
+          href={import.meta.env.BASE_URL || '/'}
           onClick={(e) => {
             e.preventDefault();
             onNavigate({ view: 'landing' });

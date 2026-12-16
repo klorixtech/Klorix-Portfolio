@@ -36,7 +36,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   const [heroImgBroken, setHeroImgBroken] = useState(false);
 
   const copy = UI_COPY[lang];
-  const domain = siteSettings.domain || 'portfolio.site.bd';
+  const domain = siteSettings.domain || 'portfolio.sites.bd';
 
   const handleClaimSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -59,7 +59,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       (p) => !demoList.some((d) => d.username === p.username)
     ),
     ...demoList,
-  ].slice(0, 6);
+  ].slice(0, 9);
 
   const scrollSection = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
@@ -77,7 +77,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       />
 
       {/* Hero Section */}
-      <section className="max-w-7xl mx-auto px-6 pt-12 pb-16 lg:pt-16 lg:pb-20">
+      <section className="fluid-container pt-12 pb-16 lg:pt-16 lg:pb-20">
         <div className="flex flex-wrap items-center justify-between gap-4 pb-8 border-b border-neutral-200 mb-10">
           <div className="text-xs font-medium text-neutral-600 flex items-center gap-2">
             <span>{domain}/username</span>
@@ -208,7 +208,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <div>
             <p className="text-xs font-medium text-neutral-500">02. Select Template</p>
             <p className="mt-1 text-sm font-semibold text-neutral-900">
-              5 Personal &amp; Business Styles
+              7 Personal &amp; Business Styles
             </p>
           </div>
           <div>
@@ -228,7 +228,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
       {/* Templates Gallery Section */}
       <section id="templates" className="border-t border-neutral-200 bg-white py-20">
-        <div className="max-w-7xl mx-auto px-6">
+        <div className="fluid-container">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
             <div className="max-w-2xl space-y-3">
               <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-neutral-950 text-balance">
@@ -317,7 +317,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
       {/* Subscription Pricing Section */}
       <section id="pricing" className="border-t border-neutral-200 bg-[#FAF9F7] py-20">
-        <div className="max-w-7xl mx-auto px-6">
+        <div className="fluid-container">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
             <div className="max-w-2xl space-y-3">
               <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-neutral-950 text-balance">
@@ -424,7 +424,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
       {/* Live Showcase Directory */}
       <section id="showcase" className="border-t border-neutral-200 bg-white py-20">
-        <div className="max-w-7xl mx-auto px-6">
+        <div className="fluid-container">
           <div className="max-w-2xl space-y-3 mb-12">
             <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-neutral-950 text-balance">
               {copy.showcaseTitle}
@@ -468,7 +468,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
       {/* Quiet Footer */}
       <footer className="border-t border-neutral-200 bg-[#FAF9F7] py-10">
-        <div className="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-neutral-500">
+        <div className="fluid-container flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-neutral-500">
           <div className="space-y-1">
             <p className="font-semibold text-neutral-900">{siteSettings.siteName}</p>
             <p>{siteSettings.footerText}</p>
