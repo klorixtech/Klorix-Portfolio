@@ -1,0 +1,6 @@
+{
+  "name": "Portfolio",
+  "description": "Create and publish dynamic personal or business portfolios at portfolio.site.bd/username.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
